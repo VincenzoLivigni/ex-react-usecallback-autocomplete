@@ -1,4 +1,15 @@
-import { useEffect, useState } from "react"
+function debounce(callback, delay) {
+  let timer;
+
+  return (value) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      callback(value);
+    }, delay);
+  };
+}
+
+import { useEffect, useState, useCallback } from "react"
 
 function App() {
 
@@ -6,11 +17,17 @@ function App() {
 
   const [prodotti, setProdotti] = useState([])
 
-  useEffect(() => {
+  const eseguiFetch = useCallback(debounce((query) => {
     fetch(`http://localhost:3333/products?search=${query}`)
       .then(res => res.json())
       .then(data => setProdotti(data))
       .catch(err => console.log(err))
+
+    console.log("API call:", query)
+  }, 300), [])
+
+  useEffect(() => {
+    eseguiFetch(query)
   }, [query])
 
   return (
