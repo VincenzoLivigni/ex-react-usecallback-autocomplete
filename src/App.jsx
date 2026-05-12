@@ -17,6 +17,8 @@ function App() {
 
   const [prodotti, setProdotti] = useState([])
 
+  const [prodottoSelezionato, setProdottoSelezionato] = useState(null)
+
   const eseguiFetch = useCallback(debounce((query) => {
     fetch(`http://localhost:3333/products?search=${query}`)
       .then(res => res.json())
@@ -28,7 +30,20 @@ function App() {
 
   useEffect(() => {
     eseguiFetch(query)
-  }, [query])
+  }, [query, eseguiFetch])
+
+  const fetchDettaglioProdotto = async (id) => {
+    try {
+      const res = await fetch(`http://localhost:3333/products/${id}`)
+      const data = await res.json()
+
+      setProdottoSelezionato(data)
+      setProdotti([])
+    }
+    catch (err) {
+      console.log(err);
+    }
+  }
 
   return (
     <>
@@ -52,11 +67,20 @@ function App() {
             {
               query && prodotti.map((prodotto) => (
                 <li key={prodotto.id}>
-                  <p>{prodotto.name}</p>
+                  <p onClick={() => fetchDettaglioProdotto(prodotto.id)}>{prodotto.name}</p>
                 </li>
               ))
             }
           </ul>
+
+          {prodottoSelezionato && (
+            <div className="card">
+              <h2>{prodottoSelezionato.name}</h2>
+              <img src={prodottoSelezionato.image} />
+              <p>{prodottoSelezionato.description}</p>
+              <p>{prodottoSelezionato.price}</p>
+            </div>
+          )}
         </div>
       </main>
 
